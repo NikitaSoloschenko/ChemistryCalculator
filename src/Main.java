@@ -31,7 +31,7 @@ public class Main extends JFrame {
 
     public Main() {
         setTitle("Химический калькулятор");
-        setSize(800, 600);
+        setSize(1000, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -56,8 +56,11 @@ public class Main extends JFrame {
         JButton start = new JButton("Калькулятор");
         JButton exit = new JButton("Выход");
 
-        start.setPreferredSize(new Dimension(140, 40));
-        exit.setPreferredSize(new Dimension(140, 40));
+        start.setFont(start.getFont().deriveFont(16f));
+        exit.setFont(exit.getFont().deriveFont(16f));
+
+        start.setPreferredSize(new Dimension(180, 60));
+        exit.setPreferredSize(new Dimension(180, 60));
 
         buttons.add(start);
         buttons.add(exit);
@@ -79,36 +82,59 @@ public class Main extends JFrame {
 
         JPanel content = new JPanel();
         content.setLayout(new BorderLayout(0, 15));
-        content.setPreferredSize(new Dimension(620, 270));
+        content.setPreferredSize(new Dimension(600, 420));
         content.setBackground(background);
 
         JPanel inputPanel = new JPanel();
-        inputPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        inputPanel.setLayout(new BorderLayout(10, 0));
         inputPanel.setBackground(background);
 
         JLabel label = new JLabel("Введите уравнение:");
-        JTextField input = new JTextField(20);
+        JTextField input = new JTextField();
         JButton enter = new JButton("Ввод");
 
-        enter.setPreferredSize(new Dimension(100, 35));
-        inputPanel.add(label);
-        inputPanel.add(input);
-        inputPanel.add(enter);
+        // Размеры текста
+        label.setFont(label.getFont().deriveFont(16f));
+        input.setFont(input.getFont().deriveFont(18f));
+        enter.setFont(enter.getFont().deriveFont(14f));
+
+        // Размер кнопки и предпочтительная высота поля
+        enter.setPreferredSize(new Dimension(100, 40));
+        input.setPreferredSize(new Dimension(250, 40));
+
+        // Расположение элементов
+        inputPanel.add(label, BorderLayout.WEST);
+        inputPanel.add(input, BorderLayout.CENTER);
+        inputPanel.add(enter, BorderLayout.EAST);
 
         JTextArea result = new JTextArea();
+        String startText = """
+                 Введите уравнение и нажмите «Ввод»
+                        Пример: Fe + O2 = Fe2O3 
+                                        H2 + O2 = H2O
+                    
+                 Можно также вводить отдельные формулы через +
+                        Пример: H2SO4 + CH3COOH + NaCl
+                    
+                 Ввод скобок и коэффициентов перед веществами пока что не поддерживается""";
+        result.setFont(result.getFont().deriveFont(14f));
         result.setEditable(false);
         result.setLineWrap(true);
         result.setWrapStyleWord(true);
-        result.setText("Введите уравнение и нажмите «Ввод».\n"
-                + "Пример: Fe + O2 = Fe2O3.\n"
-                + "Можно также вводить отдельные формулы через +.\n"
-                + "Пока без скобок и коэффициентов перед веществами.");
+        result.setText(startText);
 
         JScrollPane scrollPane = new JScrollPane(result);
-        //scrollPane.setPreferredSize(new Dimension(700, 400));
 
         JPanel bottomPanel = new JPanel();
+        bottomPanel.setLayout(new FlowLayout(FlowLayout.CENTER,20, 0));
+
+        JButton reset = new JButton("Сброс");
+        reset.setFont(reset.getFont().deriveFont(14f));
+        reset.setPreferredSize(new Dimension(140, 40));
+        bottomPanel.add(reset);
+
         JButton back = new JButton("Назад");
+        back.setFont(back.getFont().deriveFont(14f));
         back.setPreferredSize(new Dimension(140, 40));
         bottomPanel.add(back);
 
@@ -128,6 +154,7 @@ public class Main extends JFrame {
         // Также можно нажать Enter прямо в строке ввода.
         input.addActionListener(e -> enter.doClick());
         back.addActionListener(e -> showMenu());
+        reset.addActionListener(e -> result.setText(startText));
 
         setContentPane(panel);
         revalidate();
@@ -164,7 +191,7 @@ public class Main extends JFrame {
             return "Ошибка в продуктах:\n" + right;
         }
 
-        return "Реагенты:\n\n" + left + "Продукты:\n\n" + right;
+        return "Реагенты:\n\n" + left + "\n" + "Продукты:\n\n" + right;
     }
 
     // Разделение одной стороны уравнения на отдельные вещества.
