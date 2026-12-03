@@ -1,6 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 public class Main extends JFrame {
 
@@ -21,8 +21,8 @@ public class Main extends JFrame {
     };
 
     public static boolean isElement(String element) {
-        for (int i = 0; i < CHEMICAL_ELEMENTS.length; i++) {
-            if (CHEMICAL_ELEMENTS[i].equals(element)) {
+        for (String chemicalElement : CHEMICAL_ELEMENTS) {
+            if (chemicalElement.equals(element)) {
                 return true;
             }
         }
@@ -105,6 +105,7 @@ public class Main extends JFrame {
                 + "Пока без скобок и коэффициентов перед веществами.");
 
         JScrollPane scrollPane = new JScrollPane(result);
+        //scrollPane.setPreferredSize(new Dimension(700, 400));
 
         JPanel bottomPanel = new JPanel();
         JButton back = new JButton("Назад");
@@ -196,9 +197,8 @@ public class Main extends JFrame {
         }
 
 
-        // В первом списке названия элементов, во втором — количества атомов.
-        ArrayList<String> elements = new ArrayList<>();
-        ArrayList<Integer> counts = new ArrayList<>();
+        // Ключ — символ элемента, значение — количество его атомов.
+        LinkedHashMap<String, Integer> atoms = new LinkedHashMap<>();
 
         int i = 0;
         while (i < formula.length()) {
@@ -261,19 +261,13 @@ public class Main extends JFrame {
             // Если элемент уже встречался, прибавляем его атомы.
             // Пример: в CH3COOH углерод C встречается дважды.
 
-            int index = elements.indexOf(element);
-            if (index == -1) {
-                elements.add(element);
-                counts.add(quantity);
-            } else {
-                counts.set(index, counts.get(index) + quantity);
-            }
+            atoms.put(element, atoms.getOrDefault(element, 0) + quantity);
         }
 
         String answer = "В формуле " + formula + ":\n\n";
-        for (int j = 0; j < elements.size(); j++) {
-            int count = counts.get(j);
-            answer += "Элемент " + elements.get(j) + " — " + count
+        for (String element : atoms.keySet()) {
+            int count = atoms.get(element);
+            answer += "Элемент " + element + " — " + count
                     + " " + atomWord(count) + "\n";
         }
         return answer;
